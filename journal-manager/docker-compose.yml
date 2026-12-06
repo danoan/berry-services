@@ -36,6 +36,7 @@ services:
   # own: access is protected by basic auth at Traefik.
   journals-web:
     <<: *journals
+    image: journals-web:latest
     command: ["scripts/execution-stage/start-web/start-web.sh"]
     networks: [proxy]
     labels:
