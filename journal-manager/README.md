@@ -22,19 +22,25 @@ Edit the files. `.env` and `.env.test` are gitignored.
 |---|---|
 | `COMPOSE_PROJECT_NAME` | Compose project. Also the Traefik router and host name (`<name>.${DOMAIN}`). |
 | `JM_REPO_URL`, `JM_REF` | journal-manager git repo and tag or branch used as build context. |
-| `JM_VERSION` | Package version installed from the pip index. |
-| `PIP_INDEX_URL`, `PIP_TRUSTED_HOST` | Private pip index. Trusted host is needed for plain http. |
+| `JM_CONTEXT` | Optional. Local journal-manager checkout used as build context instead of `JM_REPO_URL#JM_REF`. It includes uncommitted changes. |
+| `JM_INSTALL_FROM` | `index` (default): install package `JM_VERSION` from the pip index. `source`: build journal-manager from the code of the build context, so no package needs to be published. |
+| `JM_VERSION` | Package version installed from the pip index (`index` mode only). |
+| `PIP_INDEX_URL`, `PIP_TRUSTED_HOST` | Private pip index (`index` mode only). Trusted host is needed for plain http. |
 | `JOURNALS_FILES_DIR` | Host folder with the journals (source files). |
 | `SITE_DIR` | Host folder where the built site is written. |
 | `CONFIG_DIR` | Host folder with the `jm` configuration. |
 | `ADMIN_BASIC_AUTH` | Basic auth users (htpasswd, `$` doubled) protecting the web ui at `<name>-admin.${DOMAIN}`. |
 | `DOMAIN`, `PROXY_NETWORK` | Traefik domain and external docker network. |
 
-`JM_REF` and `JM_VERSION` should normally point to the same release.
+In `index` mode, `JM_REF` and `JM_VERSION` should normally point to the same release. In
+`source` mode only `JM_REF` (or `JM_CONTEXT`) matters.
 Production and test use different project names, folders and hostnames, so both can
 run at the same time.
 
 ## Deploying
+
+To try changes without publishing a package, use `JM_INSTALL_FROM=source` (optionally with
+`JM_CONTEXT` pointing to your checkout) in `.env.test`.
 
 ```bash
 scripts/deploy.sh production        # build and start with .env

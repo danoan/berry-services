@@ -1,10 +1,11 @@
 x-journals: &journals
   build:
-    context: ${JM_REPO_URL}#${JM_REF}
+    context: ${JM_CONTEXT:-${JM_REPO_URL}#${JM_REF}}
     dockerfile: docker/Dockerfile
     args:
-      JM_VERSION: ${JM_VERSION}
-      PIP_INDEX_URL: ${PIP_INDEX_URL}
+      JM_INSTALL_FROM: ${JM_INSTALL_FROM:-index}
+      JM_VERSION: ${JM_VERSION:-}
+      PIP_INDEX_URL: ${PIP_INDEX_URL:-}
       PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
   volumes:
     - ${JOURNALS_FILES_DIR}:/journals/journals-files/
