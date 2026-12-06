@@ -14,7 +14,7 @@ x-journals: &journals
 services:
   journals-file-monitor:
     <<: *journals
-    entrypoint: ["scripts/execution-stage/monitor-files/monitor-files.sh"]
+    command: ["scripts/execution-stage/monitor-files/monitor-files.sh"]
     depends_on: [journals]
 
   journals:
