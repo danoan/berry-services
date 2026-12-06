@@ -69,8 +69,9 @@ applied to the live site:
 - Edit `mkdocs.yml`: the file monitor rebuilds the journal.
 - Build: builds into a scratch folder and then replaces `site/<journal>` (or the whole
   site plus the index page for "Build all").
-- Activate or deactivate: the site is rebuilt. Inactive journals are not built, not
-  listed in the index page and removed from the site.
+- Archive (deactivate) or activate: only changes the journal flag. An archived journal
+  stays in the index page and stays accessible, but the file monitor no longer rebuilds
+  it. It can still be built manually from the UI.
 
 Journals must be placed directly inside the journals folder.
 
