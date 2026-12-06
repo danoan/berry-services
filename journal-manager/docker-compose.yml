@@ -16,9 +16,11 @@ services:
     <<: *journals
     command: ["scripts/execution-stage/monitor-files/monitor-files.sh"]
     depends_on: [journals]
+    image: journals-file-monitor:latest
 
   journals:
     <<: *journals
+    image: journals:latest
     networks: [proxy]
     labels:
       - "traefik.enable=true"
