@@ -28,6 +28,23 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=letsencrypt"
       - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=80"
 
+  # Web ui to manage the journals. It shares the folders of the other services,
+  # so what is done there is applied to the served site. It has no login of its
+  # own: access is protected by basic auth at Traefik.
+  journals-web:
+    <<: *journals
+    command: ["scripts/execution-stage/start-web/start-web.sh"]
+    networks: [proxy]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${PROXY_NETWORK:-proxy}"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-admin.rule=Host(`${COMPOSE_PROJECT_NAME}-admin.${DOMAIN}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-admin.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-admin.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-admin.middlewares=${COMPOSE_PROJECT_NAME}-admin-auth"
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-admin-auth.basicauth.users=${ADMIN_BASIC_AUTH}"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}-admin.loadbalancer.server.port=8000"
+
 networks:
   proxy:
     name: ${PROXY_NETWORK:-proxy}

@@ -27,6 +27,7 @@ Edit the files. `.env` and `.env.test` are gitignored.
 | `JOURNALS_FILES_DIR` | Host folder with the journals (source files). |
 | `SITE_DIR` | Host folder where the built site is written. |
 | `CONFIG_DIR` | Host folder with the `jm` configuration. |
+| `ADMIN_BASIC_AUTH` | Basic auth users (htpasswd, `$` doubled) protecting the web ui at `<name>-admin.${DOMAIN}`. |
 | `DOMAIN`, `PROXY_NETWORK` | Traefik domain and external docker network. |
 
 `JM_REF` and `JM_VERSION` should normally point to the same release.
@@ -56,6 +57,23 @@ scripts/dc.sh logs -f journals-file-monitor
 scripts/dc.sh restart
 ```
 
+## Web ui
+
+The `journals-web` service serves the journal-manager web ui at
+`<COMPOSE_PROJECT_NAME>-admin.${DOMAIN}`, behind basic auth. It shares the journals,
+site and configuration folders with the other services, so what is done there is
+applied to the live site:
+
+- Create or register a journal: the file monitor detects the new folder, builds the index
+  page again and starts watching the journal.
+- Edit `mkdocs.yml`: the file monitor rebuilds the journal.
+- Build: builds into a scratch folder and then replaces `site/<journal>` (or the whole
+  site plus the index page for "Build all").
+- Activate or deactivate: the site is rebuilt. Inactive journals are not built, not
+  listed in the index page and removed from the site.
+
+Journals must be placed directly inside the journals folder.
+
 ## Activating or archiving a journal
 
 Run the journal-manager commands inside the file-monitor container:
@@ -65,5 +83,5 @@ scripts/jm-proxy.sh journal list
 ENV_FILE=.env.test scripts/jm-proxy.sh journal list
 ```
 
-A newly created journal is only picked up by the file monitor after a restart
-(`scripts/dc.sh restart journals-file-monitor`).
+A newly created journal is picked up by the file monitor automatically (it checks for new
+journal folders every few seconds).
