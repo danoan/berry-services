@@ -1,0 +1,12 @@
+# Local configuration (secrets, host paths)
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Generated data and macOS junk
+build/
+output/
+._*
+.DS_Store
+*.whl
