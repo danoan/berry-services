@@ -1,7 +1,7 @@
 services:
   wishes:
     build:
-      context: https://github.com/danoan/wishes.git#master
+      context: git@github.com:danoan/wishes.git#master
       dockerfile: docker/Dockerfile
     image: wishes:latest
     container_name: wishes

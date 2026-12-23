@@ -2,7 +2,7 @@ services:
   # Base image with the compiled binaries. Only built, never started.
   word-detective-bins:
     build:
-      context: https://github.com/danoan/word-detective.git#main
+      context: git@github.com:danoan/word-detective.git#main
       dockerfile: docker/dockerfiles/Dockerfile.bins
     image: word-detective-bins:latest
     pull_policy: missing
@@ -10,7 +10,7 @@ services:
 
   word-detective:
     build:
-      context: https://github.com/danoan/word-detective.git#main:source/server
+      context: git@github.com:danoan/word-detective.git#main:source/server
       dockerfile: docker/Dockerfile
       additional_contexts:
         word-detective-bins: "service:word-detective-bins"
