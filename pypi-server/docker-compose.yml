@@ -1,0 +1,23 @@
+services:
+  pypi-server:
+    image: pypiserver/pypiserver:latest
+    container_name: pypi-server
+    volumes:
+      - ${HOST_DATA_FOLDER}/auth:/data/auth
+      - ${HOST_DATA_FOLDER}/packages:/data/packages
+    # Uploads need a login (-a update). Listing and downloading are public.
+    command: run -P /data/auth/.htpasswd -a update /data/packages
+    restart: always
+    networks: [proxy]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${PROXY_NETWORK:-proxy}"
+      - "traefik.http.routers.pypi-server.rule=Host(`pypi-server.${DOMAIN}`)"
+      - "traefik.http.routers.pypi-server.entrypoints=websecure"
+      - "traefik.http.routers.pypi-server.tls.certresolver=letsencrypt"
+      - "traefik.http.services.pypi-server.loadbalancer.server.port=8080"
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:-proxy}
+    external: true
