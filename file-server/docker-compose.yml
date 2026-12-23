@@ -2,6 +2,8 @@ services:
   file-server:
     image: filebrowser/filebrowser:latest
     container_name: file-server
+    # Run as the host user, so that the files can be edited on the host too.
+    user: "${PUID:?set PUID in .env}:${PGID:?set PGID in .env}"
     volumes:
       - ${HOST_DATA_FOLDER}/files:/srv
       - ${HOST_DATA_FOLDER}/fileserver-db:/database
