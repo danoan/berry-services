@@ -5,6 +5,8 @@ services:
       dockerfile: docker/Dockerfile
     image: patrimonio:latest
     container_name: patrimonio
+    # Run as the host user, so that the database is accessible on the host too.
+    user: "${PUID:?set PUID in .env}:${PGID:?set PGID in .env}"
     restart: unless-stopped
     environment:
       - DATABASE_URL=sqlite:////data/patrimonio.db
