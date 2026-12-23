@@ -25,7 +25,7 @@ Edit the files. `.env` and `.env.test` are gitignored.
 | `JM_CONTEXT` | Optional. Local journal-manager checkout used as build context instead of `JM_REPO_URL#JM_REF`. It includes uncommitted changes. |
 | `JM_INSTALL_FROM` | `index` (default): install package `JM_VERSION` from the pip index. `source`: build journal-manager from the code of the build context, so no package needs to be published. |
 | `JM_VERSION` | Package version installed from the pip index (`index` mode only). |
-| `PIP_INDEX_URL`, `PIP_TRUSTED_HOST` | Private pip index (`index` mode only). Trusted host is needed for plain http. |
+| `PIP_INDEX_URL`, `PIP_TRUSTED_HOST` | Private pip index (`index` mode only). Trusted host is only needed for plain http, leave it empty with https. |
 | `JOURNALS_FILES_DIR` | Host folder with the journals (source files). |
 | `SITE_DIR` | Host folder where the built site is written. |
 | `CONFIG_DIR` | Host folder with the `jm` configuration. |
