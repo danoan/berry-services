@@ -29,10 +29,12 @@ test and production instances. These are its own choices, not requirements for o
 
 - **Configuration**: values that depend on the host (domain, folders, secrets) come from
   `.env`, not from `docker-compose.yml`.
-- **Persistent data**: bind mounts from host folders set in `.env`.
+- **Persistent data**: bind mounts from host folders set in `.env`. Exception: `traefik/` keeps
+  its certificates in a named volume.
 - **Networking**: web services are reached through Traefik, so they do not publish `ports:`.
   Only services serving HTTP join the external `proxy` network
-  (`${PROXY_NETWORK:-proxy}`). Traefik and that network are not managed in this repo.
+  (`${PROXY_NETWORK:-proxy}`). `traefik/` is the exception: it publishes ports 80 and 443 and
+  creates that network, so it must be started before the other services.
 - **Traefik labels**: host `<name>.${DOMAIN}`, entrypoint `websecure`, cert resolver
   `letsencrypt`, explicit `traefik.docker.network` (same value as the `proxy` network name)
   and `loadbalancer.server.port`.
