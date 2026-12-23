@@ -48,6 +48,9 @@ test and production instances. These are its own choices, not requirements for o
 
 ## Making changes
 
+- Never commit a real env file (`.env`, `.env.test`, ...), and never force one in with
+  `git add -f`. The root `.gitignore` excludes them in every folder. Before committing, check
+  that only `*.example` env files are staged.
 - Env templates contain placeholders only: no real domains, host paths, hashes or API keys.
 - When a variable is added, renamed or removed, update the compose file, the env template(s)
   and the README, if there is one, together.
