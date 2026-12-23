@@ -16,6 +16,7 @@ services:
         word-detective-bins: "service:word-detective-bins"
     image: word-detective:latest
     container_name: word-detective
+    restart: unless-stopped
     environment:
       - OPENAI_API_KEY=${WORD_DETECTIVE_OPENAI_API_KEY}
     volumes:

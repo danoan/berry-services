@@ -1,4 +1,5 @@
 x-journals: &journals
+  restart: unless-stopped
   build:
     context: ${JM_CONTEXT:-${JM_REPO_URL}#${JM_REF}}
     dockerfile: docker/Dockerfile

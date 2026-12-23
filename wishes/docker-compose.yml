@@ -5,6 +5,7 @@ services:
       dockerfile: docker/Dockerfile
     image: wishes:latest
     container_name: wishes
+    restart: unless-stopped
     networks: [proxy]
     labels:
       - "traefik.enable=true"
