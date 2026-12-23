@@ -16,6 +16,8 @@ services:
         word-detective-bins: "service:word-detective-bins"
     image: word-detective:latest
     container_name: word-detective
+    # Run as the host user, so that the data can be edited on the host too.
+    user: "${PUID:?set PUID in .env}:${PGID:?set PGID in .env}"
     restart: unless-stopped
     environment:
       - OPENAI_API_KEY=${WORD_DETECTIVE_OPENAI_API_KEY}
@@ -23,6 +25,7 @@ services:
       - ${HOST_DATA_FOLDER}/word-sources-folder:/word-detective-server/word-sources-folder
       - ${HOST_DATA_FOLDER}/config:/.config
       - ${HOST_DATA_FOLDER}/password:/word-detective-server/assets/password
+      - ${HOST_DATA_FOLDER}/settings:/word-detective-server/assets/config
     networks: [proxy]
     labels:
       - "traefik.enable=true"
