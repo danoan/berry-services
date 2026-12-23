@@ -1,0 +1,20 @@
+services:
+  wishes:
+    build:
+      context: https://github.com/danoan/wishes.git#master
+      dockerfile: docker/Dockerfile
+    image: wishes:latest
+    container_name: wishes
+    networks: [proxy]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${PROXY_NETWORK:-proxy}"
+      - "traefik.http.routers.wishes.rule=Host(`wishes.${DOMAIN}`)"
+      - "traefik.http.routers.wishes.entrypoints=websecure"
+      - "traefik.http.routers.wishes.tls.certresolver=letsencrypt"
+      - "traefik.http.services.wishes.loadbalancer.server.port=80"
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:-proxy}
+    external: true
