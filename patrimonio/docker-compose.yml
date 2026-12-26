@@ -1,19 +1,56 @@
+x-app: &app
+  build:
+    context: git@github.com:danoan/patrimonio.git#main
+    dockerfile: docker/Dockerfile
+  image: patrimonio:latest
+  restart: unless-stopped
+
 services:
-  patrimonio:
-    build:
-      context: git@github.com:danoan/patrimonio.git#main
-      dockerfile: docker/Dockerfile
-    image: patrimonio:latest
-    container_name: patrimonio
+  # The only one that uses the database. It has no login of its own: it must stay out of
+  # the proxy network.
+  api:
+    <<: *app
+    container_name: patrimonio-api
     # Run as the host user, so that the database is accessible on the host too.
     user: "${PUID:?set PUID in .env}:${PGID:?set PGID in .env}"
-    restart: unless-stopped
+    # The default one, the home of uid 1000, is closed to other users.
+    working_dir: /
+    # The database is upgraded, if needed, at every start.
+    command:
+      - sh
+      - -c
+      - patrimonio db upgrade && exec uvicorn patrimonio_web_api.main:create_app --factory --host 0.0.0.0 --port 8001
     environment:
       - DATABASE_URL=sqlite:////data/patrimonio.db
       - TZ=Europe/Paris
     volumes:
-      - ${HOST_DATA_FOLDER}:/data
-    networks: [proxy]
+      - ${HOST_DATA_FOLDER:?set HOST_DATA_FOLDER in .env}:/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8001/settings"]
+      interval: 30s
+      timeout: 3s
+      start_period: 15s
+      retries: 3
+
+  web:
+    <<: *app
+    container_name: patrimonio
+    command: uvicorn patrimonio_web_client.main:create_app --factory --host 0.0.0.0 --port 80
+    environment:
+      # The container name: another service in the proxy network may be called "api".
+      - API_URL=http://patrimonio-api:8001
+      - TZ=Europe/Paris
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [internal, proxy]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:80/static/js/app.js"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=${PROXY_NETWORK:-proxy}"
@@ -27,6 +64,7 @@ services:
       - "traefik.http.services.patrimonio.loadbalancer.server.port=80"
 
 networks:
+  internal:
   proxy:
     name: ${PROXY_NETWORK:-proxy}
     external: true
